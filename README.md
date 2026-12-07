@@ -9,7 +9,21 @@ Skill audit keamanan dan bug adversarial **Edge-to-Origin** yang menggabungkan a
 
 ## Instalasi
 
-Clone repositori ini ke direktori skills agent Anda (sebagai sibling dari `bug-hunter`), misalnya:
+### Satu Perintah (Direkomendasikan)
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/amrunamv/Cf-bughunter-skill/main/install.sh | bash
+```
+
+Skrip ini otomatis mendeteksi direktori skills agent Anda (`~/.gemini/config/skills`, `~/.claude/skills`, `~/.codex/skills`, `~/.cursor/skills`, `~/.config/opencode/skills`, atau `~/.agents/skills`), memasang `cf-bug-hunter`, serta mengecek/memasang `@codexstar/bug-hunter` jika belum ada.
+
+Untuk menentukan direktori tujuan secara manual:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/amrunamv/Cf-bughunter-skill/main/install.sh | bash -s -- --dir ~/.agents/skills
+```
+
+### Manual (`git clone`)
 
 ```bash
 # Antigravity / Gemini
