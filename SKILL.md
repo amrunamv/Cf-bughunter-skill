@@ -106,7 +106,13 @@ Gabungkan hasil `bug-hunter` (`.bug-hunter/scan-report.json` & `.bug-hunter/repo
 
 Sajikan laporan akhir yang jelas membedakan:
 1. **Ringkasan Edge-to-Origin (Cloudflare Surface):** Status Tunnel, Origin Protection, Access/JWT, Workers/Pages, Caching/CORS.
-2. **Confirmed Bugs (`REAL_BUG`):** Dikelompokkan berdasarkan tingkat keparahan (`Critical` / `High` / `Medium` / `Low`) lengkap dengan jalur serang dari Edge ke Kode, bukti file + baris, dan rekomendasi perbaikan terkecil yang efektif.
-3. **Dismissed / Mitigated (`NOT_A_BUG`):** Alasan disproval berdasarkan bukti kode atau proteksi edge yang terverifikasi.
-4. **Manual Review / Needs Validation:** Item yang membutuhkan pengecekan dashboard Cloudflare atau verifikasi live (mis. SSL/TLS mode, WAF Managed Rules, DNS proxy status orange-cloud).
-5. **Cakupan & Batasan:** Jelaskan secara jujur file apa yang tercakup dalam pass ini, dan sarankan `--loop` atau `--live` jika ada bagian yang belum tercakup.
+2. **Confirmed Bugs (`REAL_BUG`):** Dikelompokkan berdasarkan tingkat keparahan (`Critical` / `High` / `Medium` / `Low`) lengkap dengan jalur serang dari Edge ke Kode serta bukti file + baris.
+3. **Rekomendasi Perbaikan Lengkap (Wajib Terstruktur):** Untuk setiap `REAL_BUG` (dan item `MANUAL_REVIEW` yang relevan), **wajib** sertakan panduan perbaikan yang lengkap dan langsung dapat dieksekusi:
+   - **Urutan Prioritas Lapisan:** Origin/Infra (Docker/Firewall/Bind IP) → Edge/Reverse Proxy (`cloudflared`/Nginx/Worker) → Kode Sumber Aplikasi → Dashboard Cloudflare.
+   - **Target File & Baris:** Daftar seluruh file terkait (termasuk duplikasi pola yang sama di file lain).
+   - **Contoh Perubahan Konkret:** Snippet kode atau konfigurasi yang spesifik (bukan sekadar saran umum).
+   - **Langkah Verifikasi:** Perintah build, test, atau uji ulang setelah perbaikan diterapkan.
+   - **Checklist Dashboard Cloudflare:** Item verifikasi seperti mode SSL/TLS (*Full (Strict)*), status DNS (*Proxied*), Access/WAF, dan Cache Rules.
+4. **Dismissed / Mitigated (`NOT_A_BUG`):** Alasan disproval berdasarkan bukti kode atau proteksi edge yang terverifikasi.
+5. **Manual Review / Needs Validation:** Item yang membutuhkan pengecekan dashboard Cloudflare atau verifikasi live.
+6. **Cakupan & Batasan:** Jelaskan secara jujur file apa yang tercakup dalam pass ini, dan sarankan `--loop` atau `--live` jika ada bagian yang belum tercakup.
