@@ -4,15 +4,19 @@ Skill audit keamanan dan bug adversarial **Edge-to-Origin** yang menggabungkan a
 
 ## Prasyarat
 
-- Skill `bug-hunter` terpasang di `/root/.gemini/config/skills/bug-hunter` (dibutuhkan oleh skrip `run-bug-hunter.cjs` dan `triage.cjs`).
-- Node.js untuk menjalankan preflight dan triage deterministik.
+- Skill `bug-hunter` terpasang di direktori sibling `../bug-hunter` atau salah satu direktori skill standar (`~/.gemini/config/skills/bug-hunter`, `~/.agents/skills/bug-hunter`, `~/.claude/skills/bug-hunter`, `~/.codex/skills/bug-hunter`, `~/.cursor/skills/bug-hunter`, `~/.config/opencode/skills/bug-hunter`, atau env `$BUG_HUNTER_DIR`).
+- Node.js 22+ untuk menjalankan preflight dan triage deterministik.
 
 ## Instalasi
 
-Clone repositori ini ke direktori skills lokal Anda:
+Clone repositori ini ke direktori skills agent Anda (sebagai sibling dari `bug-hunter`), misalnya:
 
 ```bash
+# Antigravity / Gemini
 git clone https://github.com/amrunamv/Cf-bughunter-skill.git ~/.gemini/config/skills/cf-bug-hunter
+
+# Atau direktori generik lintas agent (~/.agents/skills)
+git clone https://github.com/amrunamv/Cf-bughunter-skill.git ~/.agents/skills/cf-bug-hunter
 ```
 
 ## Cara Pemanggilan

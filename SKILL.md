@@ -5,7 +5,7 @@ description: "Combined Cloudflare Edge/Infra audit + Bug Hunter adversarial code
 
 # CF Bug Hunter — Edge-to-Origin Adversarial Audit
 
-`cf-bug-hunter` menggabungkan **audit infrastruktur & edge Cloudflare** dengan **precision-first adversarial code audit** milik [`bug-hunter`](file:///root/.gemini/config/skills/bug-hunter/SKILL.md).
+`cf-bug-hunter` menggabungkan **audit infrastruktur & edge Cloudflare** dengan **precision-first adversarial code audit** milik `bug-hunter`.
 
 Tujuan utamanya adalah menangkap bug yang lolos jika hanya mengecek kode saja atau Cloudflare saja, serta menekan *false positive* dengan memberi konteks *trust boundary* Edge ke fase **Recon**, **Hunter**, **Skeptic**, dan **Referee**.
 
@@ -23,7 +23,7 @@ Contoh pemanggilan:
 /cf-bug-hunter --fix --approve <path>            # izinkan perbaikan kode yang lolos verifikasi Referee
 ```
 
-Aturan izin mengikuti [`bug-hunter`](file:///root/.gemini/config/skills/bug-hunter/SKILL.md):
+Aturan izin mengikuti `bug-hunter`:
 - `--live` hanya mengizinkan inspeksi **read-only** (mis. `cloudflared tunnel list`, `wrangler whoami`, cek header/DNS pasif). Dilarang mengubah DNS, WAF, Tunnel, atau Worker di produksi.
 - Flag mutasi kode (`--fix --approve`, `--autonomous`, `--auto-commit`) hanya berlaku untuk kode sumber yang lolos `Referee` (`REAL_BUG`) dan berada dalam `fixer-scope.json`, **bukan** untuk state live Cloudflare.
 - **Redaksi Rahasia:** Jangan pernah menuliskan API Token, Tunnel Token/Credentials JSON, `cert.pem`, private key, atau secret `.env` ke dalam laporan atau artefak.
@@ -41,11 +41,15 @@ Aturan izin mengikuti [`bug-hunter`](file:///root/.gemini/config/skills/bug-hunt
 ```
 
 ### Fase 1: Preflight & Scope Resolution
-1. Pastikan `SKILL_DIR` Bug Hunter tersedia di `/root/.gemini/config/skills/bug-hunter`.
-2. Jalankan preflight Bug Hunter:
+1. Resolve `BUG_HUNTER_DIR` secara dinamis (urutan prioritas):
+   - Env var `$BUG_HUNTER_DIR` jika disetel.
+   - Direktori sibling `../bug-hunter` relatif terhadap lokasi `SKILL.md` ini.
+   - Direktori skill standar lintas agent: `~/.gemini/config/skills/bug-hunter`, `~/.agents/skills/bug-hunter`, `~/.claude/skills/bug-hunter`, `~/.codex/skills/bug-hunter`, `~/.cursor/skills/bug-hunter`, `~/.config/opencode/skills/bug-hunter`.
+   - Jika belum ditemukan, hentikan dengan pesan jelas agar `bug-hunter` dipasang terlebih dahulu.
+2. Pastikan Node.js 22+ tersedia, lalu jalankan preflight Bug Hunter:
    ```bash
-   node /root/.gemini/config/skills/bug-hunter/scripts/run-bug-hunter.cjs preflight \
-     --skill-dir /root/.gemini/config/skills/bug-hunter
+   node "$BUG_HUNTER_DIR/scripts/run-bug-hunter.cjs" preflight \
+     --skill-dir "$BUG_HUNTER_DIR"
    ```
 3. Siapkan direktori artefak `.bug-hunter/payloads` dan `.bug-hunter/domains`.
 
@@ -82,14 +86,14 @@ Simpan ringkasan temuan dan *trust boundary* edge ke `.bug-hunter/cf-edge-contex
 ### Fase 3: Bug Hunter Deterministic Triage
 Jalankan triage standar Bug Hunter pada `<TARGET_PATH>`:
 ```bash
-node /root/.gemini/config/skills/bug-hunter/scripts/triage.cjs scan "<TARGET_PATH>" \
+node "$BUG_HUNTER_DIR/scripts/triage.cjs" scan "<TARGET_PATH>" \
   --output .bug-hunter/triage.json
 ```
 - Hormati `strategy`, `scanOrder`, `riskMap`, `SOURCE_TOKEN_BUDGET`, dan `needsLoop` dari `triage.json`.
 - Jika `needsLoop: true` dan user tidak meminta `--loop`, beri peringatan jujur bahwa audit berjalan dalam mode *single-pass* dan sarankan `/cf-bug-hunter --loop <path>` untuk cakupan penuh.
 
 ### Fase 4: Adversarial Code Audit (Diperkaya Konteks Edge)
-Baca instruksi role dari `/root/.gemini/config/skills/bug-hunter/skills/<role>/SKILL.md` secara progresif dan jalankan:
+Baca instruksi role dari `"$BUG_HUNTER_DIR/skills/<role>/SKILL.md"` secara progresif dan jalankan:
 1. **Recon:** Gabungkan arsitektur kode dengan `.bug-hunter/cf-edge-context.json`. Tandai setiap endpoint yang menerima header Cloudflare (`CF-Connecting-IP`, `Cf-Access-Jwt-Assertion`, `CF-IPCountry`) atau mengirim header cache.
 2. **Hunter:** Cari bug runtime, logic, concurrency, dan security pada kode sumber produksi sesuai `scanOrder`, termasuk bug yang berinteraksi dengan Edge (mis. IP spoofing via header fallback, cache poisoning, missing Access JWT verification, SSRF di Worker, race condition pada endpoint tanpa rate-limit efektif).
 3. **Skeptic:** Tantang setiap klaim Hunter menggunakan kode aktual dan konteks Edge. Contoh:
